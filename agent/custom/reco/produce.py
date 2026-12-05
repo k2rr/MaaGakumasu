@@ -109,7 +109,8 @@ class ProduceRuleChoice(CustomRecognition):
                 session["shop_balance"] = capture.shop["points"]["value"]
                 policy.health = read_produce_health(context, argv.image)
             if not choice and not session.get("shop_stop_reason"):
-                choice = self.shop(session)
+                route = (context.get_node_data("Produce") or {}).get("attach", {}).get("route_strategy")
+                choice = self.shop(session, prefer_delete=route in {"consult", "outing"})
             if choice:
                 session["shop_choice"] = choice
             elif not session.get("shop_rule_active"):
@@ -170,7 +171,7 @@ class ProduceRuleChoice(CustomRecognition):
             session["shop_stop_reason"] = "成交余额未核实，结束购买"
 
     @staticmethod
-    def shop(session):
+    def shop(session, *, prefer_delete=False):
         capture = session["capture"]
         shop = capture.shop
         points = session.get("shop_balance")
@@ -212,7 +213,7 @@ class ProduceRuleChoice(CustomRecognition):
                 # 首次进店也须拦住流水线的打折商品兜底，避免重新点击已排除的商品。
                 session["shop_rule_active"] = True
                 session["shop_stop_reason"] = "同名牌已达目标张数，无其他合适商品或服务" if capped else "已识别的商品与服务均无需购买"
-        return max(choices, key=lambda c: (c["grade"], -c["price"]), default=None)
+        return max(choices, key=lambda c: (prefer_delete and c["operation"] == "delete", c["grade"], -c["price"]), default=None)
 
 
 @AgentServer.custom_recognition("ProduceChooseIdolAuto")
@@ -369,7 +370,13 @@ class ProduceCardsFlagAuto(CustomRecognition):
         context.run_action("Click_1")
         cards_reco_detail = context.run_recognition("ProduceRecognitionCards", argv.image)
         health_reco_detail = context.run_recognition("ProduceRecognitionHealthFlag", argv.image)
-        if cards_reco_detail and cards_reco_detail.hit and health_reco_detail and health_reco_detail.hit:
+        if not (health_reco_detail and health_reco_detail.hit):
+            return None
+        if cards_reco_detail and cards_reco_detail.hit:
             return CustomRecognition.AnalyzeResult(box=[0, 0, 1, 1], detail={"detail": "识别到出牌场景"})
-        else:
-            return CustomRecognition.AnalyzeResult(box=None, detail={"detail": "未识别到选择场景"})
+        ready = context.run_recognition("ProduceRecognitionSkipRound", argv.image)
+        if ready and ready.hit:
+            empty = context.run_recognition("ProduceRecognitionNoCards", argv.image)
+            if empty and empty.hit:
+                return CustomRecognition.AnalyzeResult(box=[0, 0, 1, 1], detail={"detail": "空手牌回合"})
+        return None

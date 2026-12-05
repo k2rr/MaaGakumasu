@@ -62,7 +62,8 @@ SETTLEMENT_NAVIGATION = {
     "ProduceSkipChatFlag", "ProduceYes", "ProduceFollow", "Click_1",
 }
 PROCESS_NODES = {'ProduceShoppingFlag', 'ProduceGeneration', 'ProduceRecognitionWorkOptions', 'ProduceLackAPDecide', 'ProduceChooseIdolFirstDecide', 'ProduceNIAFailedRetryLastChallenge', 'ProduceExit', 'ProduceFailedStop', 'ProduceChooseDeleteFlag', 'ProduceChooseEventRecommend', 'ProduceWorkFlag', 'ProduceChooseGetFlag', 'ProduceFailedFlag', 'ProduceFailedRetryConfirm', 'ProduceNIAFailedFlag', 'ProduceLackAPCancel', 'ProduceChooseFirst', 'ProduceChooseStrengthenClick', 'ProduceSkipED', 'ProduceKeepDrinkFlag', 'ProduceNIAFailedRetryConfirm', 'ProduceHomeFlag', 'ProduceMirrorFlag', 'ProduceGuideFlag', 'ProduceLackAP', 'ProduceEnd', 'ProduceBackHome', 'ProduceChooseRecommend'}
-ENTRY_NODES = {"ProduceStart", "ProduceContinue", "ProduceSkipPreparation", "ProduceEntryFlag"}
+RESUME_NODES = {"ProduceContinue", "ProduceChooseContinue", "ProduceCurrentRun"}
+ENTRY_NODES = RESUME_NODES | {"ProduceStart", "ProduceSkipPreparation", "ProduceEntryFlag"}
 GAMEPLAY_NODES = {"ProduceEntry", "ProduceEntryNIA"}
 
 
@@ -223,7 +224,7 @@ class ProduceSessions:
         previous = None
         origin = self.task_origins.get(key, {})
         # 继续或跳过准备可以接续未完成记录；已结束的记录不能复用。
-        explicit_resume = entry in {"ProduceContinue", "ProduceSkipPreparation"} or origin.get("entry_mode") in {"resume", "skip"}
+        explicit_resume = entry in RESUME_NODES or entry == "ProduceSkipPreparation" or origin.get("entry_mode") in {"resume", "skip"}
         if pointer.exists() and not fresh_start and explicit_resume:
             try:
                 previous = json.loads(pointer.read_text(encoding="utf-8"))
@@ -610,14 +611,13 @@ class ProduceContextSink(ContextEventSink):
                 if not SESSIONS.get(context) and key in SESSIONS.task_origins:
                     SESSIONS.task_origins[key].update(entry_mode=None, preparations={}, recognitions={})
                 return
-            if name in {"ProduceStart", "ProduceContinue", "ProduceSkipPreparation"}:
+            if name in RESUME_NODES or name in {"ProduceStart", "ProduceSkipPreparation"}:
                 origin = SESSIONS.task_origins.setdefault(key, {
                     "task_started_at": None, "root_task_id": context.get_task_job().job_id,
                     "preparations": {}, "recognitions": {},
                 })
                 if origin:
-                    origin["entry_mode"] = {"ProduceStart": "fresh", "ProduceContinue": "resume",
-                                            "ProduceSkipPreparation": "skip"}[name]
+                    origin["entry_mode"] = {"ProduceStart": "fresh", "ProduceSkipPreparation": "skip"}.get(name, "resume")
                     origin["preparation_started_at"] = datetime.now(timezone.utc).isoformat() if name == "ProduceStart" else None
                 return
             if name in GAMEPLAY_NODES:

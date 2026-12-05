@@ -113,6 +113,22 @@
     },
     "post_delay": 0
   },
+  "ProduceStorySkip": {
+    "recognition": {
+      "type": "TemplateMatch",
+      "param": {
+        "roi": [
+          156,
+          1164,
+          135,
+          81
+        ],
+        "template": "produce/story_skip.png",
+        "threshold": 0.92
+      }
+    },
+    "action": "Click"
+  },
   "ProduceSkipChatFlag": {
     "enabled": true,
     "recognition": {
@@ -875,5 +891,47 @@
       "type": "DoNothing",
       "param": {}
     }
+  },
+  "ProduceResumeMoveCards": {
+    "recognition": {
+      "type": "And",
+      "param": {
+        "all_of": [
+          "ProduceRecognitionChooseMoveCards",
+          {
+            "recognition": "TemplateMatch",
+            "roi": [
+              0,
+              0,
+              300,
+              90
+            ],
+            "template": [
+              "produce/move_icon.png",
+              "produce/copy_icon.png"
+            ]
+          }
+        ]
+      }
+    },
+    "action": {
+      "type": "Custom",
+      "param": {
+        "custom_action": "ProduceCardsAuto"
+      }
+    }
+  },
+  "ProduceResumeMoveConfirm": {
+    "recognition": {
+      "type": "And",
+      "param": {
+        "all_of": [
+          "ProduceRecognitionMoveCards",
+          "ProduceMoveCards"
+        ],
+        "box_index": 1
+      }
+    },
+    "action": "Click"
   }
 }

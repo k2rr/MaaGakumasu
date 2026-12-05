@@ -12,19 +12,27 @@
       "ProduceExit",
       "ProduceNIAFailedFlag",
       "ProduceGeneration",
+      "ProduceFinished",
       "[JumpBack]ProduceChooseNIAEventFlag",
       "[JumpBack]ProduceCardsFlag",
       "[JumpBack]ProduceRecognitionWorkOptions",
+      "[JumpBack]ProduceResumeReward",
       "[JumpBack]ProduceChooseGetFlag",
       "[JumpBack]ProducePopup",
       "[JumpBack]ProduceChooseStrengthenFlag",
+      "[JumpBack]ProduceResumeMoveCards",
+      "[JumpBack]ProduceResumeMoveConfirm",
       "[JumpBack]ProduceChooseDeleteFlag",
       "[JumpBack]ProduceShoppingFlag",
+      "[JumpBack]ProduceGuideFlag",
+      "[JumpBack]ProduceWorkConfirm",
+      "[JumpBack]ProduceTakeRest",
       "[JumpBack]ProduceWorkFlag",
       "[JumpBack]ProduceKeepDrinkFlag",
-      "[JumpBack]ProduceNIAButton",
       "[JumpBack]ProduceMirrorFlag",
+      "[JumpBack]ProduceNIAButton",
       "[JumpBack]ProduceSkip",
+      "[JumpBack]ProduceStorySkip",
       "[JumpBack]Click_1"
     ]
   },
@@ -451,5 +459,55 @@
     "next": [
       "ProduceNIAFailedFlag"
     ]
+  },
+  "ProduceMirrorFreeTier": {
+    "recognition": {
+      "type": "OCR",
+      "param": {
+        "roi": [
+          240,
+          937,
+          252,
+          210
+        ],
+        "expected": [
+          "条件なし",
+          "[无無].{0,2}(限制|要求|条件|條件)"
+        ]
+      }
+    }
+  },
+  "ProduceWorkRewardIcon": {
+    "recognition": {
+      "type": "TemplateMatch",
+      "param": {
+        "roi": [
+          274,
+          678,
+          90,
+          378
+        ],
+        "template": "produce/NIA/work_health.png",
+        "threshold": 0.88
+      }
+    }
+  },
+  "ProduceWorkFree": {
+    "recognition": {
+      "type": "OCR",
+      "param": {
+        "roi": [
+          410,
+          736,
+          252,
+          57
+        ],
+        "expected": [
+          "消[費费]なし",
+          "[无無]消[耗費费]",
+          "[不未]消耗"
+        ]
+      }
+    }
   }
 }

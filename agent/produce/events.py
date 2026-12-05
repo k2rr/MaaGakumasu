@@ -76,7 +76,12 @@ class ProduceChooseEventBase(CustomAction):
         if events:
             context.run_action("ProduceEventPageFocus")
 
-        best_event = self._choose_best_event(suggestion, health_data, points, score, events)
+        route = (context.get_node_data("Produce") or {}).get("attach", {}).get("route_strategy", "normal")
+        allow_rest = True
+        if route == "rest":
+            rest = context.run_recognition("ProduceChooseRest", image)
+            allow_rest = bool(rest and rest.hit)
+        best_event = self._choose_best_event(suggestion, health_data, points, score, events, allow_rest, route)
         if not best_event:
             logger.warning("路线选择 - 未识别到可用事件")
             return True
@@ -85,9 +90,9 @@ class ProduceChooseEventBase(CustomAction):
             return True
 
         # 休息前检查：次数用完（检测到"あと0回"）时不可休息，改选其他事件
-        if best_event.get("run_task") == "ProduceChooseRest" and not self._is_rest_available(context, image):
-            logger.warning("休息次数已用完，改选其他事件")
-            best_event = self._choose_best_event(suggestion, health_data, points, score, events, allow_rest=False)
+        if best_event.get("run_task") == "ProduceChooseRest" and not self._is_rest_available(context, image, require_count=route == "rest"):
+            logger.warning("未确认可用休息次数，改选其他事件")
+            best_event = self._choose_best_event(suggestion, health_data, points, score, events, allow_rest=False, route=route)
             if not best_event:
                 logger.warning("路线选择 - 未识别到可用事件")
                 return True
@@ -119,7 +124,7 @@ class ProduceChooseEventBase(CustomAction):
                 policy_inputs_with_fallbacks={"health": health_data, "points": points, "score": score},
                 observations={"health": self.health_observation, "attributes": self.attribute_observations,
                               "points": produce_observation(observed_points, "ProduceRecognitionPoint")},
-                policy="existing_auto", game_action_confirmed=None,
+                policy="existing_auto", route_strategy=route, game_action_confirmed=None,
             )
         result = self._execute_event(context, best_event)
         if session:
@@ -140,8 +145,9 @@ class ProduceChooseEventBase(CustomAction):
             logger.warning("偏好设置解析失败，使用默认值")
             return {"first": "Vi", "second": "Da"}
 
-    def _is_rest_available(self, context: Context, image) -> bool:
-        """检测休息是否可用：休息按钮剩余次数区域出现「あと0回」时不可休息。"""
+    def _is_rest_available(self, context: Context, image, *, require_count: bool = False) -> bool:
+        """休息路线须读到剩余次数；常规低体力保护沿用零次排除。"""
+        digits = "[1-9１-９][0-9０-９]*" if require_count else "[0０]"
         reco_detail = context.run_recognition(
             "ProduceRecognitionRestCount",
             image,
@@ -149,17 +155,16 @@ class ProduceChooseEventBase(CustomAction):
                 "ProduceRecognitionRestCount": {
                     "recognition": "OCR",
                     "roi": self.REST_COUNT_ROI,
-                    "expected": ["あと[0０]回", "剩余[0０]次"],  # 兼容全角/半角 0
+                    "expected": [rf"(?:あと|残り)\s*{digits}\s*回", rf"剩[余餘]\s*{digits}\s*次"],
                 }
             },
         )
-        if reco_detail and reco_detail.hit:
-            logger.debug("休息次数已用完")
-            return False
-        return True
+        matched = bool(reco_detail and reco_detail.hit)
+        return matched if require_count else not matched
 
     def _choose_best_event(
-        self, suggestion: str, health_data: dict, points: int, score: dict, events: list, allow_rest: bool = True
+        self, suggestion: str, health_data: dict, points: int, score: dict, events: list,
+        allow_rest: bool = True, route: str = "normal",
     ) -> Optional[dict]:
         """
         根据获取到的信息从可用事件中选择最佳事件。
@@ -192,6 +197,14 @@ class ProduceChooseEventBase(CustomAction):
             event = self._find_attr_event(events, suggestion_attr)
             if event:
                 return self._make_event(suggestion_attr, event)
+
+        if events and route == "rest" and allow_rest:
+            return {"name": "rest", "box": [0, 0, 0, 0], "run_task": "ProduceChooseRest"}
+        preferred = {"consult": "交谈", "outing": "外出"}.get(route)
+        if preferred and (route != "consult" or points >= 100):
+            box = self._find_event_by_name(events, preferred)
+            if box:
+                return self._make_event(preferred, box)
 
         # 2. SP（第一属性，仅当属性未达80%时）
         if not is_first_stopped:

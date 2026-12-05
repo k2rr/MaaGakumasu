@@ -204,7 +204,8 @@
         {
           "name": "初",
           "option": [
-            "「初」难度"
+            "「初」难度",
+            "「初」周行动"
           ]
         },
         {
@@ -212,7 +213,9 @@
           "option": [
             "「NIA」难度",
             "启用试镜难度降低",
-            "试镜手动接管"
+            "试镜手动接管",
+            "「NIA」周行动",
+            "营业奖励偏好"
           ]
         }
       ],
@@ -644,6 +647,11 @@
                 "ProduceLackAP",
                 "ProduceChooseIdolNext"
               ]
+            },
+            "ProduceResumeIdolScreen": {
+              "next": [
+                "ProduceChooseIdolNext"
+              ]
             }
           }
         },
@@ -653,6 +661,11 @@
             "ProduceChooseDifficulty": {
               "next": [
                 "ProduceLackAP",
+                "ProduceChooseIdolFlag"
+              ]
+            },
+            "ProduceResumeIdolScreen": {
+              "next": [
                 "ProduceChooseIdolFlag"
               ]
             }
@@ -759,9 +772,53 @@
             }
           },
           "label": "$降低两档"
+        },
+        {
+          "name": "最多第1档",
+          "label": "$最多第1档",
+          "pipeline_override": {
+            "ProduceMirrorFlag": {
+              "custom_action_param": {
+                "tier": 1
+              }
+            }
+          }
+        },
+        {
+          "name": "最多第2档",
+          "label": "$最多第2档",
+          "pipeline_override": {
+            "ProduceMirrorFlag": {
+              "custom_action_param": {
+                "tier": 2
+              }
+            }
+          }
+        },
+        {
+          "name": "最多第3档",
+          "label": "$最多第3档",
+          "pipeline_override": {
+            "ProduceMirrorFlag": {
+              "custom_action_param": {
+                "tier": 3
+              }
+            }
+          }
+        },
+        {
+          "name": "最多第4档",
+          "label": "$最多第4档",
+          "pipeline_override": {
+            "ProduceMirrorFlag": {
+              "custom_action_param": {
+                "tier": 4
+              }
+            }
+          }
         }
       ],
-      "label": "$启用试镜难度降低"
+      "label": "$试镜选档方式"
     },
     "试镜手动接管": {
       "type": "select",
@@ -5269,6 +5326,122 @@
           ]
         }
       ]
+    },
+    "「初」周行动": {
+      "type": "select",
+      "label": "$周行动路线",
+      "default_case": "常规路线",
+      "cases": [
+        {
+          "name": "常规路线",
+          "label": "$常规路线",
+          "pipeline_override": {
+            "Produce": {
+              "attach": {
+                "route_strategy": "normal"
+              }
+            }
+          }
+        },
+        {
+          "name": "休息优先",
+          "label": "$休息优先",
+          "pipeline_override": {
+            "Produce": {
+              "attach": {
+                "route_strategy": "rest"
+              }
+            }
+          }
+        },
+        {
+          "name": "相谈优先",
+          "label": "$相谈优先",
+          "pipeline_override": {
+            "Produce": {
+              "attach": {
+                "route_strategy": "consult"
+              }
+            }
+          }
+        }
+      ]
+    },
+    "「NIA」周行动": {
+      "type": "select",
+      "label": "$周行动路线",
+      "default_case": "常规路线",
+      "cases": [
+        {
+          "name": "常规路线",
+          "label": "$常规路线",
+          "pipeline_override": {
+            "Produce": {
+              "attach": {
+                "route_strategy": "normal"
+              }
+            }
+          }
+        },
+        {
+          "name": "外出优先",
+          "label": "$外出优先",
+          "pipeline_override": {
+            "Produce": {
+              "attach": {
+                "route_strategy": "outing"
+              }
+            }
+          }
+        }
+      ]
+    },
+    "营业奖励偏好": {
+      "type": "select",
+      "label": "$营业奖励偏好",
+      "default_case": "按体力选择",
+      "cases": [
+        {
+          "name": "按体力选择",
+          "label": "$按体力选择",
+          "pipeline_override": {
+            "ProduceWorkFlag": {
+              "attach": {
+                "reward_order": ""
+              }
+            }
+          }
+        },
+        {
+          "name": "指定奖励顺序",
+          "label": "$指定奖励顺序",
+          "option": [
+            "营业奖励顺序"
+          ]
+        }
+      ]
+    },
+    "营业奖励顺序": {
+      "type": "input",
+      "label": "$营业奖励顺序",
+      "description": "$营业奖励顺序说明",
+      "inputs": [
+        {
+          "name": "order",
+          "label": "$营业奖励顺序",
+          "default": "3124",
+          "pipeline_type": "string",
+          "verify": "^(?!.*([1-4]).*\\1)[1-4]{1,4}$",
+          "pattern_msg": "$营业奖励顺序说明"
+        }
+      ],
+      "pipeline_override": {
+        "ProduceWorkFlag": {
+          "attach": {
+            "reward_order": "{order}"
+          }
+        }
+      }
     }
   }
 }

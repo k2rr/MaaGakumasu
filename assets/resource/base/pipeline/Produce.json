@@ -32,8 +32,14 @@
     },
     "next": [
       "ProduceSkipPreparation",
-      "[JumpBack]ProduceStartPopUpButtons",
+      "[JumpBack]ProduceCloseRunMenu",
+      "ProduceChooseContinue",
       "ProduceHomeFlag",
+      "ProduceCurrentRun",
+      "ProduceMainPage",
+      "ProduceResumeIdolScreen",
+      "ProduceLauncher",
+      "[JumpBack]ProduceStartPopUpButtons",
       "[JumpBack]ReturnHome",
       "[JumpBack]BackHome"
     ]
@@ -51,9 +57,96 @@
     },
     "next": [
       "[JumpBack]ProducePopup",
+      "[JumpBack]ProduceCloseRunMenu",
+      "ProduceChooseContinue",
       "ProduceContinue",
       "ProduceResumeNoRun",
       "ProduceEntryFlag"
+    ]
+  },
+  "ProduceCurrentRun": {
+    "recognition": {
+      "type": "Or",
+      "param": {
+        "any_of": [
+          "ProduceChooseEventFlag",
+          "ProduceChooseNIAEventFlag",
+          "ProduceTakeRest",
+          "ProduceKeepDrinkFlag",
+          "ProduceShoppingFlag",
+          "ProduceChooseStrengthenFlag",
+          "ProduceResumeMoveConfirm",
+          "ProduceResumeMoveCards",
+          "ProduceChooseDeleteFlag",
+          "ProduceGuideFlag",
+          "ProduceWorkFlag",
+          "ProduceWorkConfirm",
+          "ProduceMirrorFlag",
+          "ProduceFinished",
+          {
+            "recognition": "And",
+            "all_of": [
+              "ProduceRecognitionHealthFlag",
+              {
+                "recognition": "Or",
+                "any_of": [
+                  "ProduceRecognitionSkipRound",
+                  "ProduceRecognitionCards"
+                ]
+              }
+            ]
+          },
+          "ProduceFailedFlag",
+          "ProduceNIAFailedFlag",
+          "ProduceResumeReward",
+          "ProduceChooseGetFlag",
+          "ProduceRecognitionWorkOptions",
+          "ProduceGeneration"
+        ]
+      }
+    },
+    "next": [
+      "ProduceEntryFlag"
+    ]
+  },
+  "ProduceCloseRunMenu": {
+    "recognition": {
+      "type": "TemplateMatch",
+      "param": {
+        "roi": [
+          205,
+          885,
+          325,
+          155
+        ],
+        "template": "produce/run_menu.png",
+        "threshold": 0.92
+      }
+    },
+    "action": {
+      "type": "Click",
+      "param": {
+        "target": [
+          345,
+          640,
+          20,
+          20
+        ]
+      }
+    },
+    "post_wait_freezes": 200
+  },
+  "ProduceResumeIdolScreen": {
+    "recognition": {
+      "type": "And",
+      "param": {
+        "all_of": [
+          "ProduceChooseIdolFlag"
+        ]
+      }
+    },
+    "next": [
+      "ProduceChooseIdolFlag"
     ]
   },
   "ProduceResumeNoRun": {
@@ -156,6 +249,12 @@
       "param": {
         "template": [
           "produce/continue.png"
+        ],
+        "roi": [
+          355,
+          1080,
+          333,
+          145
         ]
       }
     },
@@ -863,17 +962,23 @@
       "ProduceExit",
       "ProduceFailedFlag",
       "ProduceGeneration",
+      "ProduceFinished",
       "[JumpBack]ProduceChooseEventFlag",
       "[JumpBack]ProduceCardsFlag",
+      "[JumpBack]ProduceResumeReward",
       "[JumpBack]ProduceChooseGetFlag",
       "[JumpBack]ProducePopup",
       "[JumpBack]ProduceChooseStrengthenFlag",
+      "[JumpBack]ProduceResumeMoveCards",
+      "[JumpBack]ProduceResumeMoveConfirm",
       "[JumpBack]ProduceChooseDeleteFlag",
       "[JumpBack]ProduceShoppingFlag",
       "[JumpBack]ProduceKeepDrinkFlag",
       "[JumpBack]ProduceRecognitionWorkOptions",
+      "[JumpBack]ProduceTakeRest",
       "[JumpBack]ProduceButton",
       "[JumpBack]ProduceSkip",
+      "[JumpBack]ProduceStorySkip",
       "[JumpBack]Click_1"
     ]
   },
@@ -1000,6 +1105,30 @@
       "ProduceChooseRecommend",
       "ProduceChooseEventRecommend",
       "ProduceChooseFirst"
+    ]
+  },
+  "ProduceResumeReward": {
+    "recognition": {
+      "type": "And",
+      "param": {
+        "all_of": [
+          "ProduceChooseConfirm",
+          {
+            "recognition": "TemplateMatch",
+            "roi": [
+              55,
+              750,
+              609,
+              245
+            ],
+            "template": "produce/reward_selected_corner.png",
+            "threshold": 0.94
+          }
+        ]
+      }
+    },
+    "next": [
+      "ProduceChooseConfirm"
     ]
   },
   "ProduceChooseByRule": {

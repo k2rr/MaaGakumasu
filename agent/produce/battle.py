@@ -77,8 +77,10 @@ class ProduceCardsAuto(CustomAction):
         context: Context,
         argv: CustomAction.RunArg,
     ) -> bool:
-        self._context = context
         entry = getattr(argv, "node_name", None)
+        if entry == "ProduceResumeMoveCards":
+            return self._handle_move_cards(context)
+        self._context = context
         fast = entry != "IdolRoadAuto" and produce_fast_mode(context)
         self._read_ahead_enabled = not fast and entry != "IdolRoadAuto"
         session = None if fast else SESSIONS.get(context)

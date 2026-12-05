@@ -46,7 +46,11 @@ class ProduceChooseWorkAuto(CustomAction):
 
         health_position = self._get_health_position(context, image)
 
-        if current > 10:
+        order = (context.get_node_data("ProduceWorkFlag") or {}).get("attach", {}).get("reward_order", "")
+        preferred = self._preferred_work(context, image, order, current, health_position or [])
+        if preferred:
+            box = [first_roi, second_roi, third_roi][preferred - 1]
+        elif current > 10:
             if health_position and len(health_position) == 1:
                 box = second_roi if health_position[0] == 2 else third_roi
             else:
@@ -62,7 +66,34 @@ class ProduceChooseWorkAuto(CustomAction):
         record_option(context, "工作选择", f"点击第{[first_roi, second_roi, third_roi].index(box) + 1}项", image,
                       {"health": self.health_observation}, {"health": current}, actual_point=box,
                       framework_action_succeeded=clicked)
-        return not context.tasker.stopping
+        return clicked and not context.tasker.stopping
+
+    @staticmethod
+    def _preferred_work(context, image, order, health, paid_rows):
+        icons = {"1": "health", "2": "points", "3": "drink", "4": "card"}
+        if not isinstance(order, str) or not order or any(key not in icons for key in order):
+            return None
+        node = "ProduceWorkRewardIcon"
+        for key in dict.fromkeys(order):
+            icon = context.run_recognition(node, image, pipeline_override={
+                node: {"template": f"produce/NIA/work_{icons[key]}.png"}
+            })
+            if not icon or not icon.hit:
+                continue
+            for candidate in icon.filtered_results:
+                _, y, _, h = candidate.box
+                center = y + h / 2
+                row = min(range(3), key=lambda i: abs((729 + 138 * i) - center)) + 1
+                if health <= 10:
+                    if row in paid_rows:
+                        continue
+                    free = context.run_recognition("ProduceWorkFree", image, pipeline_override={
+                        "ProduceWorkFree": {"roi": [410, 736 + (row - 1) * 138, 252, 57]}
+                    })
+                    if not (free and free.hit):
+                        continue
+                return row
+        return None
 
     def _get_health(self, context: Context, image) -> Optional[dict]:
         value = read_produce_health(context, image)
@@ -242,6 +273,7 @@ class ProduceChooseMirrorAuto(CustomAction):
     """
 
     CLICK_DELAY = 0.5
+    TIER_ROW_HEIGHT = 117  # 720 × 1280 下相邻两档的中心距。
 
     def run(
         self,
@@ -250,8 +282,22 @@ class ProduceChooseMirrorAuto(CustomAction):
     ) -> bool:
         image = context.tasker.controller.post_screencap().wait().get()
         vote = self._get_current_vote(context, image) or 1
+        settings = json.loads(argv.custom_action_param or "null") or {}
+        lowering_difficulty = int(settings.get("level") or 0)
+        tier = settings.get("tier")
         mirror = self._get_current_mirror(context, image)
-        lowering_difficulty = self._get_lowering_difficulty(context, argv)
+        if tier in (1, 2, 3, 4):
+            free = context.run_recognition("ProduceMirrorFreeTier", image)
+            if free and free.hit:
+                # 三行与四行的整体位置不同。以无条件档为锚点，漏读中间门槛也不会选高一档。
+                box = list(free.best_result.box)
+                mirror["0"] = box
+                baseline = box[1] + box[3] / 2
+                max_distance = (tier - 0.5) * self.TIER_ROW_HEIGHT
+                mirror = {score: b for score, b in mirror.items()
+                          if 0 <= baseline - (b[1] + b[3] / 2) < max_distance}
+            else:
+                mirror = {"0": mirror["0"]}
 
         # 门槛分数降序排列
         thresholds = sorted((int(k) for k in mirror.keys()), reverse=True)
@@ -366,17 +412,6 @@ class ProduceChooseMirrorAuto(CustomAction):
         return reco_detail is not None and reco_detail.hit
 
     @staticmethod
-    def _get_lowering_difficulty(context: Context, argv) -> int:
-        """检查是否启动降档"""
-        params = json.loads(argv.custom_action_param)
-        lowering_level = params.get("level") if isinstance(params, dict) else None
-        if not lowering_level:
-            return 0
-        else:
-            logger.debug(f"检测到启动降档，降低{lowering_level}档")
-            return int(lowering_level)
-
-    @staticmethod
     def _get_current_mirror(context: Context, image):
         """获取当前试镜"""
         mirror = {"0": [360, 1050, 1, 1]}
@@ -384,8 +419,9 @@ class ProduceChooseMirrorAuto(CustomAction):
         if reco_detail and reco_detail.hit:
             for result in reco_detail.filtered_results:
                 box = result.box
-                text = "".join(filter(lambda c: c.isdigit(), result.text.replace(",", "")))
-                mirror[text] = [box[0], box[1], box[2], box[3]]
+                digits = "".join(filter(str.isdecimal, result.text))
+                if digits and int(digits) > 0:
+                    mirror[str(int(digits))] = [box[0], box[1], box[2], box[3]]
         mirror = dict(sorted(mirror.items(), key=lambda x: int(x[0])))
         logger.debug(f"当前试镜门槛分数: {list(mirror.keys())}")
         return mirror
