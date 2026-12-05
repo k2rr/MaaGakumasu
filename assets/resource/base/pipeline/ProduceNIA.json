@@ -17,6 +17,7 @@
       "[JumpBack]ProduceChooseNIAEventFlag",
       "[JumpBack]ProduceCardsFlag",
       "[JumpBack]ProduceRecognitionWorkOptions",
+      "[JumpBack]ProduceCardResultNotice",
       "[JumpBack]ProduceResumeReward",
       "[JumpBack]ProduceChooseGetFlag",
       "[JumpBack]ProducePopup",

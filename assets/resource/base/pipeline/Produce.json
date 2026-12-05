@@ -38,6 +38,8 @@
       "ProduceCurrentRun",
       "ProduceMainPage",
       "ProduceResumeIdolScreen",
+      "ProduceResumeSupportScreen",
+      "ProduceResumeMemoryScreen",
       "ProduceLauncher",
       "[JumpBack]ProduceStartPopUpButtons",
       "[JumpBack]ReturnHome",
@@ -100,6 +102,7 @@
           "ProduceFailedFlag",
           "ProduceResumeNIARetry",
           "ProduceNIAFailedFlag",
+          "ProduceCardResultNotice",
           "ProduceResumeReward",
           "ProduceChooseGetFlag",
           "ProduceRecognitionWorkOptions",
@@ -791,17 +794,24 @@
   "ProduceChooseMemory": {
     "enabled": true,
     "recognition": {
-      "type": "TemplateMatch",
+      "type": "And",
       "param": {
-        "roi": [
-          510,
-          948,
-          210,
-          100
+        "all_of": [
+          "ProduceMemoryStepTitle",
+          {
+            "recognition": "TemplateMatch",
+            "roi": [
+              510,
+              948,
+              210,
+              100
+            ],
+            "template": [
+              "produce/auto_support.png"
+            ]
+          }
         ],
-        "template": [
-          "produce/auto_support.png"
-        ]
+        "box_index": 1
       }
     },
     "action": {
@@ -816,13 +826,20 @@
   },
   "ProduceChooseMemoryNext": {
     "recognition": {
-      "type": "TemplateMatch",
+      "type": "And",
       "param": {
-        "template": [
-          "next.png"
+        "all_of": [
+          "ProduceMemoryStepTitle",
+          {
+            "recognition": "TemplateMatch",
+            "template": [
+              "next.png"
+            ],
+            "method": 10001,
+            "threshold": 0.97
+          }
         ],
-        "method": 10001,
-        "threshold": 0.97
+        "box_index": 1
       }
     },
     "action": {
@@ -971,6 +988,7 @@
       "[JumpBack]ProduceLegendGuideWeek",
       "[JumpBack]ProduceLegendGuideScreen",
       "[JumpBack]ProduceCardsFlag",
+      "[JumpBack]ProduceCardResultNotice",
       "[JumpBack]ProduceResumeReward",
       "[JumpBack]ProduceChooseGetFlag",
       "[JumpBack]ProducePopup",
@@ -2343,5 +2361,115 @@
     },
     "action": "Click",
     "post_wait_freezes": 200
+  },
+  "ProduceCardResultNotice": {
+    "recognition": {
+      "type": "And",
+      "param": {
+        "all_of": [
+          {
+            "recognition": "OCR",
+            "roi": [
+              28,
+              75,
+              166,
+              83
+            ],
+            "expected": "\\d+\\s*[週周]"
+          },
+          {
+            "recognition": "OCR",
+            "roi": [
+              55,
+              940,
+              625,
+              159
+            ],
+            "expected": [
+              "を(強化|獲得|削除|カスタマイズ|チェンジ|交換|複製)しました",
+              "(已|成功)(获得|獲得|強化|强化|刪除|删除|複製|复制).+"
+            ]
+          }
+        ],
+        "box_index": 1
+      }
+    },
+    "action": "Click",
+    "post_wait_freezes": 200
+  },
+  "ProduceSupportStepTitle": {
+    "recognition": "OCR",
+    "roi": [
+      11,
+      19,
+      350,
+      59
+    ],
+    "expected": [
+      "サポート選択",
+      "(支援|輔助|辅助).{0,3}(選擇|选择|編成|编成)",
+      "(選擇|选择).{0,3}(支援|輔助|辅助)"
+    ]
+  },
+  "ProduceResumeSupportScreen": {
+    "recognition": {
+      "type": "And",
+      "param": {
+        "all_of": [
+          "ProduceSupportStepTitle",
+          {
+            "recognition": "TemplateMatch",
+            "template": "next.png",
+            "roi": [
+              200,
+              1025,
+              320,
+              113
+            ]
+          }
+        ]
+      }
+    },
+    "next": [
+      "ProduceChooseSupport"
+    ]
+  },
+  "ProduceMemoryStepTitle": {
+    "recognition": "OCR",
+    "roi": [
+      11,
+      19,
+      350,
+      59
+    ],
+    "expected": [
+      "メモリー選択",
+      "(回[憶忆]|記憶|记忆).{0,3}(選擇|选择|編成|编成)",
+      "(選擇|选择).{0,3}(回[憶忆]|記憶|记忆)"
+    ]
+  },
+  "ProduceResumeMemoryScreen": {
+    "recognition": {
+      "type": "And",
+      "param": {
+        "all_of": [
+          "ProduceMemoryStepTitle",
+          {
+            "recognition": "TemplateMatch",
+            "template": "next.png",
+            "roi": [
+              200,
+              1025,
+              320,
+              113
+            ]
+          }
+        ]
+      }
+    },
+    "next": [
+      "ProduceChooseMemory",
+      "ProduceChooseMemoryNext"
+    ]
   }
 }
