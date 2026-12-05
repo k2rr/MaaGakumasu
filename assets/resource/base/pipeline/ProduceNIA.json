@@ -19,6 +19,9 @@
       "[JumpBack]ProduceRecognitionWorkOptions",
       "[JumpBack]ProduceCardResultNotice",
       "[JumpBack]ProduceResumeReward",
+      "[JumpBack]ProduceGuideEndConfirm",
+      "[JumpBack]ProduceGuideResultNotice",
+      "[JumpBack]ProduceGuideLeaveDetail",
       "[JumpBack]ProduceChooseGetFlag",
       "[JumpBack]ProducePopup",
       "[JumpBack]ProduceChooseStrengthenFlag",
@@ -216,7 +219,6 @@
       "type": "DoNothing",
       "param": {}
     },
-    "post_wait_freezes": 200,
     "next": [
       "ProduceGuideFlag",
       "[JumpBack]ProduceGuideStart",
@@ -264,6 +266,7 @@
       "Node.Recognition.Succeeded": "[color:DeepSkyBlue]特别指导－进入指导页面[/color]"
     },
     "next": [
+      "ProduceGuidePickCard",
       "ProduceGuideExit"
     ]
   },
@@ -524,6 +527,221 @@
     },
     "next": [
       "ProduceNIAFailedRetryConfirm"
+    ]
+  },
+  "ProduceGuidePickCard": {
+    "enabled": false,
+    "recognition": {
+      "type": "And",
+      "param": {
+        "all_of": [
+          "ProduceGuideFlag",
+          {
+            "recognition": "TemplateMatch",
+            "template": "produce/NIA/guide_plus.png",
+            "roi": [
+              38,
+              635,
+              651,
+              355
+            ],
+            "method": 1,
+            "threshold": 0.94
+          }
+        ],
+        "box_index": 1
+      }
+    },
+    "action": "Click",
+    "post_delay": 500,
+    "next": [
+      "ProduceGuideOpenCustomization",
+      "ProduceGuideLeaveDetail"
+    ]
+  },
+  "ProduceGuideOpenCustomization": {
+    "recognition": {
+      "type": "And",
+      "param": {
+        "all_of": [
+          "ProduceGuideHeader",
+          {
+            "recognition": "TemplateMatch",
+            "template": "produce/NIA/guide_customize.png",
+            "roi": [
+              213,
+              1025,
+              308,
+              130
+            ],
+            "method": 1,
+            "threshold": 0.97
+          },
+          {
+            "recognition": "ColorMatch",
+            "roi": [
+              324,
+              1051,
+              21,
+              13
+            ],
+            "lower": [
+              [
+                239,
+                78,
+                22
+              ]
+            ],
+            "upper": [
+              [
+                255,
+                165,
+                91
+              ]
+            ],
+            "count": 80
+          }
+        ],
+        "box_index": 1
+      }
+    },
+    "action": "Click",
+    "post_delay": 500,
+    "next": [
+      "ProduceGuidePickParameter",
+      "ProduceGuideLeaveDetail"
+    ]
+  },
+  "ProduceGuidePickParameter": {
+    "recognition": {
+      "type": "And",
+      "param": {
+        "all_of": [
+          "ProduceGuideHeader",
+          {
+            "recognition": "OCR",
+            "roi": [
+              23,
+              788,
+              675,
+              91
+            ],
+            "expected": [
+              "パラメータ",
+              "参数",
+              "參數",
+              "属性",
+              "屬性"
+            ]
+          }
+        ],
+        "box_index": 1
+      }
+    },
+    "action": "Click",
+    "post_delay": 500,
+    "next": [
+      "ProduceGuideApplyCustomization",
+      "ProduceGuideLeaveDetail"
+    ]
+  },
+  "ProduceGuideApplyCustomization": {
+    "recognition": {
+      "type": "And",
+      "param": {
+        "all_of": [
+          "ProduceGuideHeader",
+          {
+            "recognition": "TemplateMatch",
+            "template": "produce/NIA/guide_apply.png",
+            "roi": [
+              361,
+              1037,
+              258,
+              104
+            ],
+            "method": 1,
+            "threshold": 0.97
+          },
+          {
+            "recognition": "ColorMatch",
+            "roi": [
+              481,
+              1053,
+              21,
+              13
+            ],
+            "lower": [
+              [
+                239,
+                78,
+                22
+              ]
+            ],
+            "upper": [
+              [
+                255,
+                165,
+                91
+              ]
+            ],
+            "count": 80
+          }
+        ],
+        "box_index": 1
+      }
+    },
+    "action": "Click",
+    "post_delay": 500,
+    "next": [
+      "ProduceGuideResultNotice",
+      "ProduceGuideConfirmCustomization",
+      "ProduceGuideLeaveDetail"
+    ]
+  },
+  "ProduceGuideConfirmCustomization": {
+    "recognition": {
+      "type": "And",
+      "param": {
+        "all_of": [
+          {
+            "recognition": "OCR",
+            "roi": [
+              17,
+              705,
+              655,
+              278
+            ],
+            "expected": [
+              "(カスタマイズ|特別指導).{0,4}(実行|確認)",
+              "(定[制製]|自定[义義]|改造|特[别別]指[导導]).{0,4}(确[认認]|確認|執行|执行)"
+            ]
+          },
+          {
+            "recognition": "OCR",
+            "roi": [
+              365,
+              1080,
+              319,
+              135
+            ],
+            "expected": [
+              "実行する",
+              "カスタマイズ",
+              "確定",
+              "确定",
+              "执行",
+              "執行"
+            ]
+          }
+        ],
+        "box_index": 1
+      }
+    },
+    "action": "Click",
+    "next": [
+      "ProduceGuideResultNotice",
+      "ProduceGuideLeaveDetail"
     ]
   }
 }

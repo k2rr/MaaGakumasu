@@ -215,7 +215,8 @@
             "启用试镜难度降低",
             "试镜手动接管",
             "「NIA」周行动",
-            "营业奖励偏好"
+            "营业奖励偏好",
+            "特别指导定制"
           ]
         }
       ],
@@ -321,8 +322,21 @@
             },
             "ProduceSwitchToLegend": {
               "enabled": true
+            },
+            "ProduceLegendAcquireDialog": {
+              "enabled": true
+            },
+            "ProduceLegendCardConfirm": {
+              "enabled": true
+            },
+            "ProduceLegendCardEmpty": {
+              "enabled": true
             }
-          }
+          },
+          "option": [
+            "特别指导定制",
+            "传奇卡位置"
+          ]
         }
       ],
       "label": "$「初」难度"
@@ -5486,6 +5500,103 @@
           }
         }
       }
+    },
+    "特别指导定制": {
+      "type": "switch",
+      "label": "$特别指导定制",
+      "description": "$特别指导定制说明",
+      "default_case": "No",
+      "cases": [
+        {
+          "name": "No",
+          "pipeline_override": {
+            "ProduceGuidePickCard": {
+              "enabled": false
+            }
+          }
+        },
+        {
+          "name": "Yes",
+          "pipeline_override": {
+            "ProduceGuidePickCard": {
+              "enabled": true
+            }
+          }
+        }
+      ]
+    },
+    "传奇卡位置": {
+      "type": "select",
+      "label": "$传奇卡位置",
+      "description": "$传奇卡位置说明",
+      "default_case": "1",
+      "cases": [
+        {
+          "name": "1",
+          "pipeline_override": {
+            "ProduceLegendCardSlot": {
+              "roi": [
+                60,
+                399,
+                105,
+                14
+              ]
+            }
+          }
+        },
+        {
+          "name": "2",
+          "pipeline_override": {
+            "ProduceLegendCardSlot": {
+              "roi": [
+                220,
+                399,
+                105,
+                14
+              ]
+            }
+          }
+        },
+        {
+          "name": "3",
+          "pipeline_override": {
+            "ProduceLegendCardSlot": {
+              "roi": [
+                380,
+                399,
+                105,
+                14
+              ]
+            }
+          }
+        },
+        {
+          "name": "4",
+          "pipeline_override": {
+            "ProduceLegendCardSlot": {
+              "roi": [
+                540,
+                399,
+                105,
+                14
+              ]
+            }
+          }
+        },
+        {
+          "name": "5",
+          "pipeline_override": {
+            "ProduceLegendCardSlot": {
+              "roi": [
+                60,
+                559,
+                105,
+                14
+              ]
+            }
+          }
+        }
+      ]
     }
   }
 }

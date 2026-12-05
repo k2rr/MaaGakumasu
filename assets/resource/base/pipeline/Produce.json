@@ -82,6 +82,9 @@
           "ProduceChooseDeleteFlag",
           "ProduceLegendGuideWeek",
           "ProduceGuideFlag",
+          "ProduceGuideEndConfirm",
+          "ProduceGuideResultNotice",
+          "ProduceGuideLeaveDetail",
           "ProduceWorkFlag",
           "ProduceWorkConfirm",
           "ProduceMirrorFlag",
@@ -104,6 +107,9 @@
           "ProduceNIAFailedFlag",
           "ProduceCardResultNotice",
           "ProduceResumeReward",
+          "ProduceLegendAcquireDialog",
+          "ProduceLegendCardConfirm",
+          "ProduceLegendCardEmpty",
           "ProduceChooseGetFlag",
           "ProduceRecognitionWorkOptions",
           "ProduceGeneration"
@@ -250,17 +256,57 @@
   },
   "ProduceChooseContinue": {
     "recognition": {
-      "type": "TemplateMatch",
+      "type": "And",
       "param": {
-        "template": [
-          "produce/continue.png"
+        "all_of": [
+          {
+            "recognition": "TemplateMatch",
+            "template": [
+              "produce/continue.png"
+            ],
+            "roi": [
+              355,
+              1080,
+              333,
+              145
+            ]
+          },
+          {
+            "recognition": "Or",
+            "any_of": [
+              {
+                "recognition": "OCR",
+                "roi": [
+                  392,
+                  1100,
+                  269,
+                  112
+                ],
+                "expected": [
+                  "再開",
+                  "[继繼][续續]",
+                  "恢[復复]",
+                  "重新[開开]始"
+                ]
+              },
+              {
+                "recognition": "OCR",
+                "roi": [
+                  24,
+                  175,
+                  440,
+                  443
+                ],
+                "expected": [
+                  "プロデュース再開",
+                  "(恢[復复]|[继繼][续續]|重新[开開]始).{0,4}(培育|育成|[製制]作)",
+                  "(培育|育成|[製制]作).{0,4}(恢[復复]|[继繼][续續]|再[开開])"
+                ]
+              }
+            ]
+          }
         ],
-        "roi": [
-          355,
-          1080,
-          333,
-          145
-        ]
+        "box_index": 0
       }
     },
     "action": {
@@ -989,7 +1035,13 @@
       "[JumpBack]ProduceLegendGuideScreen",
       "[JumpBack]ProduceCardsFlag",
       "[JumpBack]ProduceCardResultNotice",
+      "[JumpBack]ProduceLegendAcquireDialog",
+      "[JumpBack]ProduceLegendCardConfirm",
+      "[JumpBack]ProduceLegendCardEmpty",
       "[JumpBack]ProduceResumeReward",
+      "[JumpBack]ProduceGuideEndConfirm",
+      "[JumpBack]ProduceGuideResultNotice",
+      "[JumpBack]ProduceGuideLeaveDetail",
       "[JumpBack]ProduceChooseGetFlag",
       "[JumpBack]ProducePopup",
       "[JumpBack]ProduceChooseStrengthenFlag",
@@ -2471,5 +2523,329 @@
       "ProduceChooseMemory",
       "ProduceChooseMemoryNext"
     ]
+  },
+  "ProduceGuideHeader": {
+    "recognition": "TemplateMatch",
+    "template": "produce/NIA/guide_header.png",
+    "roi": [
+      17,
+      28,
+      166,
+      135
+    ],
+    "threshold": 0.88
+  },
+  "ProduceGuideEndConfirm": {
+    "recognition": {
+      "type": "And",
+      "param": {
+        "all_of": [
+          {
+            "recognition": "OCR",
+            "roi": [
+              18,
+              874,
+              622,
+              104
+            ],
+            "expected": [
+              "特[別别]指[導导].{0,4}(確認|确认)",
+              "(確認|确认).{0,4}特[別别]指[導导]"
+            ]
+          },
+          {
+            "recognition": "OCR",
+            "roi": [
+              348,
+              1100,
+              326,
+              120
+            ],
+            "expected": [
+              "終了する",
+              "[結结]束"
+            ]
+          }
+        ],
+        "box_index": 1
+      }
+    },
+    "action": "Click",
+    "post_wait_freezes": 200
+  },
+  "ProduceGuideResultNotice": {
+    "recognition": {
+      "type": "And",
+      "param": {
+        "all_of": [
+          "ProduceGuideHeader",
+          {
+            "recognition": "OCR",
+            "roi": [
+              37,
+              922,
+              648,
+              172
+            ],
+            "expected": [
+              "をカスタマイズしました",
+              "(定[制製]|自定[義义]|改造).{0,5}(完成|成功)",
+              "(已|成功)(定[制製]|自定[義义]|改造)"
+            ]
+          }
+        ],
+        "box_index": 1
+      }
+    },
+    "action": "Click",
+    "post_wait_freezes": 200,
+    "next": [
+      "ProduceGuideLeaveDetail"
+    ]
+  },
+  "ProduceGuideLeaveDetail": {
+    "recognition": {
+      "type": "And",
+      "param": {
+        "all_of": [
+          "ProduceGuideHeader",
+          {
+            "recognition": "OCR",
+            "roi": [
+              575,
+              915,
+              144,
+              213
+            ],
+            "expected": [
+              "終了$",
+              "[結结]束$"
+            ]
+          }
+        ],
+        "box_index": 1
+      }
+    },
+    "action": "Click",
+    "post_wait_freezes": 200
+  },
+  "ProduceLegendAcquireTitle": {
+    "recognition": "OCR",
+    "roi": [
+      8,
+      19,
+      180,
+      75
+    ],
+    "expected": [
+      "獲得",
+      "获得",
+      "獲取",
+      "获取"
+    ]
+  },
+  "ProduceLegendCardEmpty": {
+    "recognition": {
+      "type": "And",
+      "param": {
+        "all_of": [
+          "ProduceLegendAcquireTitle",
+          {
+            "recognition": "OCR",
+            "roi": [
+              54,
+              141,
+              610,
+              192
+            ],
+            "expected": [
+              "選択されていません",
+              "[尚还還未没沒]+.{0,2}[选選][择擇]"
+            ]
+          }
+        ],
+        "box_index": 1
+      }
+    },
+    "enabled": false,
+    "next": [
+      "ProduceLegendCardSlot",
+      "ProduceLegendCardFirst"
+    ]
+  },
+  "ProduceLegendCardSlot": {
+    "recognition": "ColorMatch",
+    "roi": [
+      60,
+      399,
+      105,
+      14
+    ],
+    "lower": [
+      [
+        225,
+        225,
+        225
+      ]
+    ],
+    "upper": [
+      [
+        255,
+        255,
+        255
+      ]
+    ],
+    "count": 90,
+    "action": {
+      "type": "Click",
+      "param": {
+        "target_offset": [
+          0,
+          35,
+          0,
+          7
+        ]
+      }
+    },
+    "post_wait_freezes": 200,
+    "next": [
+      "ProduceLegendCardConfirm"
+    ]
+  },
+  "ProduceLegendCardFirst": {
+    "recognition": "ColorMatch",
+    "roi": [
+      60,
+      399,
+      105,
+      14
+    ],
+    "lower": [
+      [
+        225,
+        225,
+        225
+      ]
+    ],
+    "upper": [
+      [
+        255,
+        255,
+        255
+      ]
+    ],
+    "count": 90,
+    "action": {
+      "type": "Click",
+      "param": {
+        "target_offset": [
+          0,
+          35,
+          0,
+          7
+        ]
+      }
+    },
+    "post_wait_freezes": 200,
+    "next": [
+      "ProduceLegendCardConfirm"
+    ]
+  },
+  "ProduceLegendCardConfirm": {
+    "recognition": {
+      "type": "And",
+      "param": {
+        "all_of": [
+          "ProduceLegendAcquireTitle",
+          {
+            "recognition": "OCR",
+            "roi": [
+              286,
+              1112,
+              209,
+              106
+            ],
+            "expected": [
+              "獲得",
+              "获得",
+              "获取",
+              "獲取"
+            ]
+          },
+          {
+            "recognition": "ColorMatch",
+            "roi": [
+              308,
+              1127,
+              33,
+              12
+            ],
+            "lower": [
+              [
+                240,
+                75,
+                20
+              ]
+            ],
+            "upper": [
+              [
+                255,
+                170,
+                95
+              ]
+            ],
+            "count": 100
+          }
+        ],
+        "box_index": 1
+      }
+    },
+    "enabled": false,
+    "action": "Click",
+    "post_wait_freezes": 200
+  },
+  "ProduceLegendAcquireDialog": {
+    "recognition": {
+      "type": "And",
+      "param": {
+        "all_of": [
+          {
+            "recognition": "OCR",
+            "roi": [
+              20,
+              715,
+              662,
+              270
+            ],
+            "expected": [
+              "レジェンドスキルカード獲得",
+              "[传傳][奇說说].{0,6}(获|獲|獲取|获取|領取|领取)"
+            ]
+          },
+          {
+            "recognition": "OCR",
+            "roi": [
+              360,
+              1090,
+              340,
+              128
+            ],
+            "expected": [
+              "獲得",
+              "受け取る",
+              "獲取",
+              "获取",
+              "领取",
+              "領取",
+              "[确確]定"
+            ]
+          }
+        ],
+        "box_index": 1
+      }
+    },
+    "enabled": false,
+    "action": "Click",
+    "post_wait_freezes": 200
   }
 }
