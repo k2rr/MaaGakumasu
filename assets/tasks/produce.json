@@ -731,6 +731,11 @@
                 "ProduceNIAFailedRetryCancel",
                 "ProduceFailedStop"
               ]
+            },
+            "ProduceResumeNIARetry": {
+              "next": [
+                "ProduceNIAFailedRetryCancel"
+              ]
             }
           }
         }

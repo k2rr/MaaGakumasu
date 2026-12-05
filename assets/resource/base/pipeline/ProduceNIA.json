@@ -10,6 +10,7 @@
     },
     "next": [
       "ProduceExit",
+      "ProduceResumeNIARetry",
       "ProduceNIAFailedFlag",
       "ProduceGeneration",
       "ProduceFinished",
@@ -509,5 +510,19 @@
         ]
       }
     }
+  },
+  "ProduceResumeNIARetry": {
+    "recognition": {
+      "type": "And",
+      "param": {
+        "all_of": [
+          "ProduceNIAFailedRetryLastChallenge",
+          "ProduceNIAFailedRetryConfirm"
+        ]
+      }
+    },
+    "next": [
+      "ProduceNIAFailedRetryConfirm"
+    ]
   }
 }
