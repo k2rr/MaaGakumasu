@@ -51,8 +51,25 @@
     },
     "next": [
       "[JumpBack]ProducePopup",
+      "ProduceContinue",
+      "ProduceResumeNoRun",
       "ProduceEntryFlag"
     ]
+  },
+  "ProduceResumeNoRun": {
+    "recognition": {
+      "type": "TemplateMatch",
+      "param": {
+        "template": "home.png"
+      }
+    },
+    "action": {
+      "type": "DoNothing",
+      "param": {}
+    },
+    "focus": {
+      "Node.Recognition.Succeeded": "[color:OrangeRed]首页没有进行中的培育，本次任务已结束。开始新一轮请关闭「跳过准备阶段」。[/color]"
+    }
   },
   "ProduceHomeFlag": {
     "recognition": {
