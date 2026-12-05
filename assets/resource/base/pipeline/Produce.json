@@ -78,6 +78,7 @@
           "ProduceResumeMoveConfirm",
           "ProduceResumeMoveCards",
           "ProduceChooseDeleteFlag",
+          "ProduceLegendGuideWeek",
           "ProduceGuideFlag",
           "ProduceWorkFlag",
           "ProduceWorkConfirm",
@@ -289,6 +290,8 @@
       "param": {}
     },
     "next": [
+      "[JumpBack]ProduceSwitchToLegend",
+      "[JumpBack]ProduceSwitchToHajime",
       "ProduceChooseScenario",
       "[JumpBack]ProduceLastPage",
       "[JumpBack]ProduceNextPage"
@@ -965,6 +968,8 @@
       "ProduceGeneration",
       "ProduceFinished",
       "[JumpBack]ProduceChooseEventFlag",
+      "[JumpBack]ProduceLegendGuideWeek",
+      "[JumpBack]ProduceLegendGuideScreen",
       "[JumpBack]ProduceCardsFlag",
       "[JumpBack]ProduceResumeReward",
       "[JumpBack]ProduceChooseGetFlag",
@@ -2234,5 +2239,109 @@
     "next": [
       "ProduceEntry"
     ]
+  },
+  "ProduceLegendGuideWeek": {
+    "enabled": false,
+    "recognition": {
+      "type": "And",
+      "param": {
+        "all_of": [
+          {
+            "recognition": "OCR",
+            "roi": [
+              70,
+              800,
+              605,
+              96
+            ],
+            "expected": [
+              "行動を選択",
+              "选择.{0,5}行动",
+              "選擇.{0,5}行動"
+            ]
+          },
+          {
+            "recognition": "Or",
+            "any_of": [
+              {
+                "recognition": "TemplateMatch",
+                "roi": [
+                  25,
+                  873,
+                  671,
+                  246
+                ],
+                "template": "produce/NIA/guide.png"
+              },
+              {
+                "recognition": "OCR",
+                "roi": [
+                  24,
+                  961,
+                  672,
+                  191
+                ],
+                "expected": "^特[別别]指[導导]$"
+              }
+            ]
+          }
+        ],
+        "box_index": 1
+      }
+    },
+    "action": "Click",
+    "next": [
+      "ProduceGuideEntry"
+    ]
+  },
+  "ProduceLegendGuideScreen": {
+    "enabled": false,
+    "recognition": {
+      "type": "And",
+      "param": {
+        "all_of": [
+          "ProduceGuideFlag"
+        ]
+      }
+    },
+    "next": [
+      "ProduceGuideFlag"
+    ]
+  },
+  "ProduceSwitchToLegend": {
+    "enabled": false,
+    "recognition": {
+      "type": "TemplateMatch",
+      "param": {
+        "roi": [
+          23,
+          693,
+          132,
+          129
+        ],
+        "template": "produce/switch_to_legend.png",
+        "threshold": 0.85
+      }
+    },
+    "action": "Click",
+    "post_wait_freezes": 200
+  },
+  "ProduceSwitchToHajime": {
+    "enabled": false,
+    "recognition": {
+      "type": "TemplateMatch",
+      "param": {
+        "roi": [
+          23,
+          693,
+          132,
+          129
+        ],
+        "template": "produce/switch_to_hajime.png",
+        "threshold": 0.85
+      }
+    },
+    "action": "Click",
+    "post_wait_freezes": 200
   }
 }

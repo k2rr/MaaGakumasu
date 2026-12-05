@@ -242,6 +242,9 @@
             },
             "ProduceEntryFlag": {
               "next": "ProduceEntry"
+            },
+            "ProduceSwitchToHajime": {
+              "enabled": true
             }
           }
         },
@@ -262,6 +265,9 @@
             },
             "ProduceEntryFlag": {
               "next": "ProduceEntry"
+            },
+            "ProduceSwitchToHajime": {
+              "enabled": true
             }
           }
         },
@@ -282,6 +288,39 @@
             },
             "ProduceEntryFlag": {
               "next": "ProduceEntry"
+            },
+            "ProduceSwitchToHajime": {
+              "enabled": true
+            }
+          }
+        },
+        {
+          "name": "LEGEND",
+          "label": "$初LEGEND",
+          "pipeline_override": {
+            "ProduceChooseScenario": {
+              "recognition": {
+                "param": {
+                  "template": [
+                    "produce/produce_mainpage_legend.png"
+                  ]
+                }
+              }
+            },
+            "ProduceChooseDifficulty": {
+              "expected": "LEGEND"
+            },
+            "ProduceEntryFlag": {
+              "next": "ProduceEntry"
+            },
+            "ProduceLegendGuideWeek": {
+              "enabled": true
+            },
+            "ProduceLegendGuideScreen": {
+              "enabled": true
+            },
+            "ProduceSwitchToLegend": {
+              "enabled": true
             }
           }
         }
