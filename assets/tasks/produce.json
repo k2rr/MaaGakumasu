@@ -620,7 +620,7 @@
     },
     "跳过准备阶段": {
       "type": "switch",
-      "default_case": "No",
+      "default_case": "Yes",
       "description": "$跳过准备阶段说明",
       "cases": [
         {
@@ -632,7 +632,12 @@
           }
         },
         {
-          "name": "No"
+          "name": "No",
+          "pipeline_override": {
+            "ProduceSkipPreparation": {
+              "enabled": false
+            }
+          }
         }
       ],
       "label": "$跳过准备阶段"

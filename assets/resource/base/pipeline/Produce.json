@@ -31,7 +31,6 @@
       "param": {}
     },
     "next": [
-      "ProduceSkipPreparation",
       "[JumpBack]ProduceCloseRunMenu",
       "ProduceChooseContinue",
       "ProduceHomeFlag",
@@ -41,28 +40,24 @@
       "ProduceResumeSupportScreen",
       "ProduceResumeMemoryScreen",
       "ProduceLauncher",
+      "[JumpBack]ProducePopup",
+      "ProduceSkipPreparation",
       "[JumpBack]ProduceStartPopUpButtons",
       "[JumpBack]ReturnHome",
       "[JumpBack]BackHome"
     ]
   },
   "ProduceSkipPreparation": {
-    "enabled": false,
-    "max_hit": 1,
     "recognition": {
-      "type": "DirectHit",
-      "param": {}
-    },
-    "action": {
-      "type": "DoNothing",
-      "param": {}
+      "type": "And",
+      "param": {
+        "all_of": [
+          "ProduceRecognitionHealth",
+          "ProduceRecognitionPoint"
+        ]
+      }
     },
     "next": [
-      "[JumpBack]ProducePopup",
-      "[JumpBack]ProduceCloseRunMenu",
-      "ProduceChooseContinue",
-      "ProduceContinue",
-      "ProduceResumeNoRun",
       "ProduceEntryFlag"
     ]
   },
@@ -160,21 +155,6 @@
       "ProduceChooseIdolFlag"
     ]
   },
-  "ProduceResumeNoRun": {
-    "recognition": {
-      "type": "TemplateMatch",
-      "param": {
-        "template": "home.png"
-      }
-    },
-    "action": {
-      "type": "DoNothing",
-      "param": {}
-    },
-    "focus": {
-      "Node.Recognition.Succeeded": "[color:OrangeRed]首页没有进行中的培育，本次任务已结束。开始新一轮请关闭「跳过准备阶段」。[/color]"
-    }
-  },
   "ProduceHomeFlag": {
     "recognition": {
       "type": "TemplateMatch",
@@ -190,8 +170,8 @@
       "param": {}
     },
     "next": [
-      "ProduceStart",
-      "ProduceContinue"
+      "ProduceContinue",
+      "ProduceStart"
     ],
     "focus": {
       "Node.PipelineNode.Failed": "[color:OrangeRed]识别失败，请检查设置是否正确！[/color]"

@@ -269,10 +269,14 @@ class ProduceSessions:
                     number += 1
                     session_directory = base / f"{directory_name}_{number}"
             directory_name = session_directory.name
-        # previous 已核对存档、歌曲、剧本与难度。续跑时沿用最初实际走过的偶像选择。
+        bindings["idol_selection_observed"] = "ProduceChooseIdol" in origin.get("preparations", {})
+        # 旧版本的续跑索引只记录了开局与选项。
         initial = previous["bindings"] if previous else {}
-        resumed_idol = bool(previous and previous.get("game_start_observed") and initial.get("idol_selection_enabled")
-                            and not initial.get("node_settings", {}).get("ProduceSkipPreparation", {}).get("enabled", False))
+        if "idol_selection_observed" in initial:
+            resumed_idol = initial["idol_selection_observed"]
+        else:
+            resumed_idol = bool(previous and previous.get("game_start_observed") and initial.get("idol_selection_enabled")
+                                and not initial.get("node_settings", {}).get("ProduceSkipPreparation", {}).get("enabled", False))
         capture = DecisionCapture.from_config(
             {
                 "mode": "agent_actions",

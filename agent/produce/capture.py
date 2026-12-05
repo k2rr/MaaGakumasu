@@ -178,11 +178,10 @@ class DecisionCapture:
             pid = song_id(json.loads(idols_path.read_bytes()), idol.get("idol_name", ""), idol.get("song_name", "")) if idols_path.is_file() else None
             self.selection = SelectionPolicy(reader.catalog, params.get("effect", ""), pid, bindings.get("scenario"))
             difficulty = bindings.get("difficulty") or []
-            skip = bindings.get("node_settings", {}).get("ProduceSkipPreparation", {}).get("enabled", False)
             if len(difficulty) == 1 and produce_battle_rules_enabled(context):
                 try:
                     config = load_battle_rules(database.with_name(BATTLE_RULES_NAME))
-                    verified = (bindings.get("idol_selection_enabled") and not skip) or self._manifest["metadata"].get("resumed_verified_idol")
+                    verified = bindings.get("idol_selection_observed") or self._manifest["metadata"].get("resumed_verified_idol")
                     verified_song = pid if verified else None
                     self.battle_profile = choose_profile(config, verified_song, params.get("effect"), bindings.get("scenario"), difficulty[0])
                     if self.battle_profile:
